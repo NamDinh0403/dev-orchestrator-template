@@ -76,32 +76,18 @@ referenced; superseded/invalidated decisions move from `decisions/active/` to
 `decisions/superseded/`. Retired whole files from earlier conventions go to `archive/` with a dated
 provenance note — never deleted. Full namespace layout: `project-memory/README.md`.
 
-## 6. Retrieval contract
+## 6. Retrieval contract & multi-session fast boot
 
-1. Identify the repository and resolve the Project Memory location (`task-intake`).
-2. Read only `index/memory-index.md` first — it is a thin router, never a store. It points to
-   `project-profile.md`, and to exactly the sub-index needed:
-   `index/component-index.md` (knowledge/pitfalls by component, integration, configuration, or
-   operations area), `index/decision-index.md`, or `index/task-index.md`. Never read a whole
-   `knowledge/`, `pitfalls/`, `decisions/`, or `tasks/` tree by default.
-3. Generate retrieval criteria from: the requirement, repository, affected component, error or
-   symptom, technology, relevant file paths, and known constraints.
-4. Select **at most 5 entries by default**. Loading more requires a stated justification recorded
-   with the task (e.g. a Deep-path task genuinely touching five-plus distinct subsystems).
-5. For each candidate, state internally why it may be relevant before validating it. Keyword or
-   title similarity alone is never sufficient proof of applicability.
-6. Validate every candidate against:
-   - repository / project scope
-   - component scope
-   - `applies_when` conditions
-   - `does_not_apply_when` exclusions
-   - status (reject `stale` / `invalidated` / `superseded` entries unless the task is specifically
-     investigating the supersession)
-   - freshness (how much the referenced area has changed since `verified_at`)
-   - compatibility with current code
-   - conflicts with newer or higher-priority evidence
-7. Record accepted and rejected entries with a one-line reason each — in `investigation.md`'s
-   Relevant Memory section, or the task record's Memory Consulted / Memory referenced field.
+1. **Multi-Session Fast Boot (single-project efficiency):**
+   When operating in an already-registered repository, do NOT re-read entire index trees. Load the compact snapshot header of `project-profile.md` (stack, commands) and `recent-activity.md` (last 5 items, ≤10 lines) for instant cross-session context in ≤100 tokens.
+2. Identify the repository and resolve the Project Memory location (`task-intake`).
+3. Read `index/memory-index.md` or directly inspect the relevant living knowledge page (`component-map.md`, `core-concepts.md`, `conventions-and-patterns.md`, `key-decisions.md`, `initiatives.md`).
+4. Generate retrieval criteria from: the requirement, repository, affected component, error or symptom, technology, relevant file paths, and known constraints.
+5. Select **at most 5 entries by default**. Loading more requires a stated justification recorded with the task.
+6. Validate every candidate against repository scope, component scope, `applies_when`/`does_not_apply_when`, status, freshness, and current code.
+7. **Memory Crediting:** When past memory guides a plan or decision, explicitly credit it:
+   `> 🧠 **From Memory (<id>)** — <settled rationale / constraint>`
+8. Record accepted and rejected entries with a one-line reason each.
 
 ## 7. Conflict handling
 
@@ -141,27 +127,18 @@ project; backed by direct evidence or executable validation; sanitized; explicit
 `applies_when` / `does_not_apply_when`; explicit review before anything sensitive or low-confidence
 is promoted. Never automatic. A hypothesis is never promotable (§4).
 
-## 10. Report size discipline
+## 10. Report & plan size discipline (token efficiency)
 
-Applies to `investigation.md` and `implementation.md` (produced only on the gated path — see
-`investigation-approval-gate.md`). This is a hard cap, not a discretionary suggestion, because an
-unbounded "narrate everything" default has previously let real reports grow to tens of kilobytes of
-duplicated prose purely from unbounded narrative across revisions:
+Applies to all plans, investigations, and implementations. This is a hard cap, not a discretionary suggestion:
 
-1. **Evidence is pointers, not paste-ins.** Every finding cites file path, symbol/config key, and
-   line range plus a concise 1–3 sentence interpretation. Never paste full file contents, large code
-   blocks, full diffs, or raw command/log output into a durable artifact.
-2. **State each fact once; cross-reference elsewhere.** Root Cause, Impact Analysis, and Solution
-   Options reference a finding by ID (e.g. "see F-3") instead of restating its explanation.
-3. **Hard size cap.** Stop adding narrative once the Evidence section approaches ~15–20 findings, or
-   the whole report approaches ~15KB — summarize remaining detail as bullets and recommend splitting
-   into a follow-up issue rather than continuing to grow one file.
-4. **Don't re-earn evidence already on record.** On resume or reinvestigation, read the existing
-   report first and treat its unaffected, still-valid findings as given; spend new effort only on
-   what changed or what the new trigger calls into question (see `investigate-issue`).
-5. **Don't let verbose command output leak into context.** Route builds/tests/lint/`git log`/full
-   diffs to the **`task`** subagent and keep only command, result, and a short summary in the
-   record.
+1. **Lean Delta Planning (token caps):**
+   - **Fast Plan:** ≤3 lines (~50 tokens): `Target` → `Delta` → `Validation Command`.
+   - **Standard Plan:** 3–7 bullets max (≤250 tokens): `[File] <Symbol>: <Delta>` (Validation: `<cmd>`). **Never** enumerate unimpacted systems (no 12-category negative checklists).
+   - **Deep Plan:** ≤40 lines / ≤500 tokens: max 3 atomic phases with direct validation gates + 1-line rollback.
+2. **Evidence is pointers, not paste-ins.** Every finding cites file path, symbol/config key, and line range plus a concise 1–3 sentence interpretation. Never paste full file contents, large code blocks, full diffs, or raw command/log output into a durable artifact.
+3. **State each fact once; cross-reference elsewhere.** Reference findings by ID (e.g. "see F-3").
+4. **Hard report size cap.** Stop adding narrative once the Evidence section approaches ~15–20 findings, or the whole report approaches ~15KB.
+5. **Route verbose output away from context.** Route builds/tests/lint/`git log`/full diffs to the **`task`** subagent and keep only command, result, and a short summary in the record.
 
 ## Verification date
 

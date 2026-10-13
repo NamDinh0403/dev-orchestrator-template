@@ -61,28 +61,29 @@ while implementing Fast/Standard, a hard-exclusion or Deep trigger appears, stop
 immediately, do not treat the in-progress change as approved, and switch to gated mode (write
 `investigation.md` for what's been found, then require `/review-investigation`).
 
-## Planning (tiered to path — do before editing application code on Standard/Deep)
+## Planning (Hierarchical Plan Decomposition — user summary <50 lines)
 
-Depth adapts to the execution path; skip straight to Implementation on a genuinely trivial Fast
-change where the plan is obvious from the requirement itself.
+Plans must communicate **direct action**, never architectural dissertations or ceremonial essays.
+If a past decision or convention guides the plan, cite it in one line:
+`> 🧠 **From Memory (<id>)** — <settled rationale / constraint>`
 
-- **Fast plan** — internal checklist only, not persisted unless the task is interrupted: target;
-  change; targeted validation.
-- **Standard plan** — concise checklist, per step: affected file/component; reason
-  (requirement/evidence); intended change; validation; relevant risk.
-- **Deep plan** — executable: requirement IDs; evidence; affected components; dependencies; atomic
-  implementation phases; completion criteria; validation per phase; rollout; rollback;
-  compatibility; migration considerations; unresolved external dependencies; implementation handoff
-  information. Produce it via **Plan mode** so it persists under `~/.copilot/plans/`.
+### User-Facing Presentation Rule (STRICT CAP: <50 lines in chat)
+What the developer sees in chat must **always** be an **Executive Plan Summary under 50 lines** (`shared-brain/templates/plan-summary-template.md`), designed for a 30-second review. Never dump raw multi-phase step narratives into the chat window.
 
-**Impact analysis (Standard/Deep):** evaluate backend, frontend, database, configuration,
-authentication, authorization, integrations, deployment, migration, compatibility, tests,
-documentation. Classify each as **confirmed / possible / no detected impact**; every confirmed
-impact must cite evidence.
+### Tiered Plan Architecture:
+- **Fast plan (≤3 lines / ~50 tokens):** internal checklist only:
+  `Target: <file>` → `Action: <concrete delta>` → `Validation: <exact test/build command>`.
+- **Standard plan (3–7 bullets max / ≤250 tokens):** concise delta-only action list.
+  - **No negative impact lists!** Never enumerate unimpacted systems ("no backend impact", "no DB impact"). List **only** affected components with confirmed changes.
+  - Per step: `[File/Module] <Symbol>: <Concrete delta in 1 sentence> (Validation: <command>)`.
+- **Deep plan (Hierarchical Decomposition — index + phase sub-plans):**
+  - **Executive Index (`~/.copilot/plans/<task-id>/plan-index.md`):** the under-50-line summary with the Phase Roadmap table linking to each phase sub-plan.
+  - **Atomic Phase Sub-Plans (`~/.copilot/plans/<task-id>/phase-<N>-<slug>.md`):** separate focused execution files from `plan-phase-template.md` (max 3 phases).
+  - **Context-Preserving Execution:** during implementation, the agent loads **only** the active phase's sub-plan (`phase-1.md`). It never loads all phases at once into context, eliminating token bloat and preventing agent derailment.
+  - Rollback / abort trigger is stated in 1 line.
 
 Do not stop after planning unless plan-only mode was requested, implementation is blocked, a
-destructive change needs confirmation, or an irreversible/ambiguous product/security/compatibility
-decision must be resolved first.
+destructive change needs confirmation, or an irreversible/ambiguous decision must be resolved first.
 
 ## Implementation
 

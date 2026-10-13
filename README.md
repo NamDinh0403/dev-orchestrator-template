@@ -32,8 +32,21 @@ re-discovered the hard way. This framework fixes that with:
   or anything a developer explicitly wants investigated first) never jumps straight from "I looked
   into it" to "I changed the code" — a human reviews and approves the investigation first. A
   routine Fast/Standard change (the majority of tickets) implements directly, with no persisted
-  investigation/approval paperwork and no mandatory approval round-trip, because that overhead
-  buys no governance value at that risk level.
+  investigation/approval paperwork and no mandatory approval round-trip.
+- **Hierarchical Plan Decomposition (<50-Line Chat Summary)** — plans are execution-focused and
+  strictly bounded. Developers in chat see only an **Executive Summary (<50 lines)** designed for a
+  30-second review. For multi-phase Deep work, detailed steps are decomposed into separate phase files
+  (`phase-1.md`, `phase-2.md`), with the agent loading **only the active phase** into context during
+  execution — saving 80% token burn and eliminating plan bloat and agent derailment.
+- **Multi-Session Fast Boot for Single-Project Devs** — developers frequently work in one repository
+  across multiple chat sessions simultaneously. Fast-boot loads a compact snapshot header and a 5-line
+  `recent-activity.md` feed (≤100 tokens), preventing multi-session collisions, cold-start index bloat,
+  and accidental task hijacking.
+- **5-Page Living Knowledge Taxonomy** — project knowledge compounds into 5 standardized, token-efficient
+  living pages (`component-map.md`, `core-concepts.md`, `conventions-and-patterns.md`, `key-decisions.md`,
+  `initiatives.md`) inspired by Hindsight's biomimetic memory model, avoiding dozens of scattered micro-files.
+- **Memory Defense & Traceable Crediting** — automated regex scrubbing strips secrets/API keys before
+  writes, and memory reuse is explicitly credited with one-line citations (`> 🧠 **From Memory (<id>)**`).
 
 ## Layout
 
@@ -47,11 +60,11 @@ prompts/
   review-investigation.prompt.md      /review-investigation — REVIEW_APPROVAL mode (Deep/gated only)
 skills/                                Focused, single-purpose procedures the orchestrator routes to:
   task-intake, task-resume, investigate-issue (incl. progressive code investigation),
-  review-investigation, implement-card (incl. tiered planning, validation, diff review),
+  review-investigation, implement-card (incl. hierarchical planning, validation, diff review),
   decision-capture, knowledge-capture, project-bootstrap, requirement-grilling
-project-memory/                        Per-repository, isolated memory (empty scaffold — see below).
-shared-brain/                          Cross-project, team-wide knowledge base (empty scaffold —
-                                        see below), plus reusable templates and workflow policy.
+project-memory/                        Per-repository, isolated memory (scaffold + recent-activity).
+shared-brain/                          Cross-project, team-wide knowledge base, workflows, and templates
+                                        (plan-summary, plan-phase, 5-page knowledge, recent-activity).
 ```
 
 Full behavior is documented in each file — this README is an index, not a duplicate of the rules.

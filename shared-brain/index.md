@@ -64,7 +64,9 @@ finding here only when it recurs across more than one project.
 ## Templates (`templates/`)
 
 `task-min-template.md` (Fast/Standard records), `task-full-template.md` (Deep records),
-`decision-template.md`, `knowledge-template.md`, `project-profile-template.md`,
+`decision-template.md`, `knowledge-template.md`, `knowledge-5pages-template.md`, `project-profile-template.md`,
+`recent-activity-template.md` (multi-session fast boot),
+`plan-summary-template.md` (executive plan summary <50 lines), `plan-phase-template.md` (atomic phase sub-plan),
 `investigation-template.md`, `approval-template.md`, `implementation-template.md`,
 `improvement-backlog-template.md`, `memory-index-template.md` (thin router),
 `component-index-template.md`, `decision-index-template.md`, `task-index-template.md`.

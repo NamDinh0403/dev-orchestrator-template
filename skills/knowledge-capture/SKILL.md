@@ -10,22 +10,21 @@ the correct layer.
 
 ## Classification
 - **No durable value** → discard.
+- **Recent activity feed (multi-session awareness)** → on task completion, always append a 1-line entry to that project's `projects/<KEY>/recent-activity.md` (date, task ID, 1-line outcome, files touched). Keep the file strictly capped at the 5 most recent entries (~10 lines max) for ultra-fast multi-session boots.
 - **Task-only context** → keep in the task record only.
 - **Workflow-performance observation** (rework, rejected assumption, blocked investigation, missing
   scaffold, validation gap) → that project's own `improvement-backlog.md`. Escalate to
   `shared-brain/improvement-backlog/backlog.md` only if the same problem recurs across more than
   one project.
-- **Project Memory knowledge** → `project-memory/projects/<KEY>/knowledge/<category>/<slug>.md`
-  (categories: architecture, components, integrations, configuration, operations) for
-  ARC/PAT/CST/TRB-type findings, or `pitfalls/<category>/<slug>.md` (categories: components,
-  integrations, operations) for PIT-type findings. One file per entry by default (a small cluster
-  captured in the same verification pass about the same narrow topic may share one file). Create
-  the specific category **folder** lazily, only when there is a real entry to write — do not
-  pre-create empty category folders. After writing the file, add or update its row in
-  `index/component-index.md`.
+- **Project Memory knowledge** → update the project's living knowledge pages (`knowledge/component-map.md`,
+  `core-concepts.md`, `conventions-and-patterns.md`, `initiatives.md`) or category files
+  `knowledge/<category>/<slug>.md` / `pitfalls/<category>/<slug>.md`. After writing, update its row in `index/component-index.md`.
 - **Shared Brain candidate** → `shared-brain/engineering/` (SB-PAT/SB-PIT/SB-CST/SB-TRB/SB-DEC).
-- **Decision** → `decision-capture` skill.
+- **Decision** → `decision-capture` skill (updates `key-decisions.md` and/or `decisions/DEC-*.md`).
 - **Stale knowledge correction** → mark the old entry `stale` or `invalidated`; add the correction.
+
+## Memory Defense (automated sanitization)
+Before persisting any task, decision, or knowledge file, scan content against secret patterns (API keys, `ghp_*`, `sk-*`, connection strings, private JWTs, passwords). Redact matches to `[REDACTED:<type>]` or abort write. Never persist secrets.
 
 ## Hypotheses are never durable knowledge
 

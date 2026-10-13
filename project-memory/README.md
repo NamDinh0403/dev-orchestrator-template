@@ -27,15 +27,16 @@ identity is ambiguous, create a separate namespace rather than merging memory.
 
 ```
 projects/<PROJECT-KEY>/
-├── project-profile.md      # sole source of verified repo identity, stack, commands, conventions
+├── project-profile.md      # sole source of verified repo identity, stack, commands, conventions (starts with snapshot header)
+├── recent-activity.md      # rolling log of last 5 completed tasks/decisions (<=10 lines; instant multi-session sync)
 ├── improvement-backlog.md  # project-scoped workflow-performance observations (evidence-linked)
 ├── index/                  # always created; the ONLY files read by default at task start
 │   ├── memory-index.md         # thin router — links out, never accumulates rows itself
 │   ├── component-index.md      # component/integration/config/ops area → knowledge/pitfall files
 │   ├── decision-index.md       # decision ID → title/status/scope/file
 │   └── task-index.md           # task ID → title/status/module/file (active/completed/abandoned/archived)
-├── knowledge/{architecture,components,integrations,configuration,operations}/<slug>.md
-│                          # one file per finding (or a tightly-coupled cluster from one verification pass)
+├── knowledge/              # living pages: component-map.md, core-concepts.md, conventions-and-patterns.md, key-decisions.md, initiatives.md
+│   └── {architecture,components,integrations,configuration,operations}/<slug>.md
 ├── pitfalls/{components,integrations,operations}/<slug>.md
 ├── decisions/{active,superseded}/DEC-YYYYMMDD-###.md
 ├── tasks/{active,completed,abandoned,archived}/<TASK-ID>.md
@@ -46,12 +47,12 @@ projects/<PROJECT-KEY>/
 └── archive/                 # retired whole files from earlier conventions — dated + provenance note
 ```
 
-Only `project-profile.md`, `improvement-backlog.md`, and `index/` are created at bootstrap time.
+Only `project-profile.md`, `recent-activity.md`, `improvement-backlog.md`, and `index/` are created at bootstrap time.
 Every other folder — `knowledge/<category>/`, `pitfalls/<category>/`, `decisions/{active,superseded}/`,
 `investigations/{active,completed}/`, and `archive/` — is created **lazily**, one category-folder at
-a time, the first time this project has a real entry to write there. This avoids the two failure
-modes this structure is designed to prevent: a handful of large files each holding many unrelated
-entries, and dozens of pre-scaffolded empty files/folders nobody ever populates.
+a time, the first time this project has a real entry to write there.
+
+**Multi-session fast boot:** When a developer opens multiple concurrent chat sessions in the same repository, each session reads only the snapshot header of `project-profile.md` and the 5 lines of `recent-activity.md` (≤100 tokens total), achieving instant cross-session awareness without re-reading entire index trees or colliding on active tasks.
 
 **Splitting rule:** default to one file per knowledge/pitfall entry; only a small cluster of facts
 captured together in the *same* verification pass about the *same* narrow topic may share one

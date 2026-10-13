@@ -8,15 +8,13 @@ description: Resume an interrupted task from the correct phase — resolve proje
 Continue an interrupted task safely from the correct phase.
 
 ## Trigger
-A resume request, or an active task record exists for the current project. **Non-trigger:** a new
-task (use `task-intake`). **Never** resume a similarly named task from another project.
+An **explicit** resume request (e.g. `/resume <task-id>`, "continue task X", or recovering after an interrupted session for that specific task).
+**Non-triggers:** opening a new chat session for a new question, ad-hoc diagnosis, or different card (use `task-intake` ephemeral/direct mode). Having active tasks from another concurrent session in the same project must **not** hijack a new session.
 
 ## Procedure
-1. Resolve the current project identity (project key, registry, sanitized remote, local root).
-2. Look up the task in `index/task-index.md` first — it names the exact file and bucket
-   (`active`/`completed`/`abandoned`/`archived`) without opening the whole `tasks/` tree. Load only
-   that one task file. If the index doesn't have it, check `tasks/active/` directly; do not
-   fabricate a record.
+1. Resolve the current project identity (fast snapshot).
+2. If multiple tasks are active in `tasks/active/` and no task ID was specified, list the active task IDs (1 line) and ask the user to specify which task to resume.
+3. Look up the specific task in `index/task-index.md` or `tasks/active/<TASK-ID>.md`. Load **only** that one task file.
 3. Check the current branch, Git HEAD, working-tree status, and diff.
 4. Compare repository state with the saved task state; classify each plan step as **completed,
    pending, stale, or invalidated**.

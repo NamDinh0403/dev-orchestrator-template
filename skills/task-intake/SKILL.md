@@ -29,22 +29,22 @@ requirements, natural-language request, or a resume request.
 Produce: objective, current behavior, expected behavior, acceptance criteria, constraints,
 out-of-scope, assumptions, open questions. Preserve original scope; do not expand it.
 
-### C. Resolve project identity
-1. Detect the repository root; compute the project key
-   (priority: sanitized `<remote-owner>--<repository-name>` → `<folder-name>--<short-path-hash>`
-   → `<folder-name>`). No credentials/paths/tokens; stable across sessions.
-2. Check `~/.copilot/project-memory/registry.md`; verify sanitized remote + local root.
-3. If registered, load only that project's namespace. If not, hand off to `project-bootstrap`.
-4. If identity is ambiguous, create a separate namespace — never merge memory.
+### C. Resolve project identity & multi-session context (token-efficient fast boot)
+1. Detect repository root; compute project key (sanitized `<remote-owner>--<repository-name>` → `<folder-name>--<short-path-hash>` → `<folder-name>`).
+2. Check `~/.copilot/project-memory/registry.md`. If unregistered, hand off to `project-bootstrap`.
+3. **Multi-Session Fast Boot:** If registered, do NOT re-read all index trees. Read only:
+   - The compact header of `projects/<KEY>/project-profile.md` (stack, build/test commands).
+   - `projects/<KEY>/recent-activity.md` (last 3-5 completed tasks/decisions, ≤10 lines total) to instantly know what other sessions in this project completed without context bloat.
+4. **Session Scoping (avoid multi-session collisions):**
+   - **Ephemeral / Direct Mode:** If the request is an ad-hoc question, code explanation, or quick Fast change, do NOT create a task file in `tasks/active/`. Answer/implement directly in chat.
+   - **Durable Task Mode:** If a persistent card/Deep task is started, assign a distinct task ID (e.g. `TASK-<ticket-or-slug>`). Never overwrite an active task file owned by another concurrent chat session.
 
 ## Output
-A normalized requirement set + resolved project key, written into the task record header
-(`task-min-template.md` for Fast/Standard, `task-full-template.md` for Deep).
+A normalized requirement set + resolved project key. For Ephemeral/Fast tasks, held in context only; for durable Standard/Deep tasks, written into the task record header (`task-min-template.md` / `task-full-template.md`).
 
 ## Memory
-- Reads: `registry.md`, project `index/memory-index.md`. Retrieval budget (default max 5) and
-  validation checklist: `~/.copilot/shared-brain/workflows/memory-evidence-policy.md`.
-- Writes: active task header/requirements section.
+- Reads: `registry.md`, `project-profile.md` header, `recent-activity.md` (last 5 lines). Retrieval budget: max 5 entries.
+- Writes: active task record (durable tasks only); `recent-activity.md` is updated on task completion.
 
 ## Failure behavior
 If source retrieval is blocked, record what was accessible, request the smallest missing input,

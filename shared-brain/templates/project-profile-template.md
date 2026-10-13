@@ -10,6 +10,12 @@ confidence: high | medium | low
 
 # Project Profile — <repository name>
 
+<!-- FAST BOOT SNAPSHOT (read this block only for multi-session fast start; <=80 tokens) -->
+> **Project Snapshot:** `<project_key>` | **Branch:** `<default_branch>`  
+> **Stack:** `<primary languages / frameworks>`  
+> **Key Commands:** Build: `<cmd>` | Test: `<cmd>` | Lint: `<cmd>`
+<!-- END SNAPSHOT -->
+
 > Verified repository evidence only. Do not infer unsupported architecture. Current source
 > overrides this profile; re-verify when manifests change.
 

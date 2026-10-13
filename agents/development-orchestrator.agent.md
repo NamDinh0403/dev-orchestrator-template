@@ -94,14 +94,18 @@ at runtime; use the existing session where supported; **never** print or persist
 If no integration is available (e.g. Azure DevOps clients without an ADO tool), use pasted content
 and never claim a card was retrieved. Delegate detail to the `task-intake` skill on Standard/Deep.
 
-## Project identity and isolation
+## Project identity and multi-session isolation
 
 At the start of every task: detect the repository root; resolve the project key; check
 `~/.copilot/project-memory/registry.md`; verify the sanitized Git remote + local root; load
 **only** the current project's namespace. **Project key** priority: (1) sanitized
 `<remote-owner>--<repository-name>`; (2) `<folder-name>--<short-path-hash>`; (3) `<folder-name>`.
-Safe filename characters, stable across sessions, no credentials/paths/tokens. If unregistered,
-invoke `project-bootstrap`. If identity is ambiguous, create a separate namespace, never merge.
+If unregistered, invoke `project-bootstrap`.
+
+**Multi-session fast boot (for devs with many open chat tabs in one repo):**
+- In an already-registered project, do NOT re-read entire index trees. Load the compact snapshot header of `project-profile.md` and check `recent-activity.md` (last 5 lines, ≤100 tokens total) to establish cross-session awareness in zero time.
+- **Ephemeral mode:** For ad-hoc questions, code explanations, or trivial Fast tweaks, answer/edit directly without creating any active task file in `tasks/active/`.
+- **Durable task mode:** For multi-step Standard/Deep tickets, assign a scoped task ID (`TASK-<ticket-or-slug>`) so concurrent sessions in the same repo never collide.
 
 ## Risk classification and execution path
 
@@ -130,16 +134,16 @@ evidence). A developer may **override** the path with an explicit instruction; r
 ## Memory strategy
 
 Index-first only. Search the project `index/memory-index.md` (which routes to
-`component-index.md`/`decision-index.md`/`task-index.md`) and `~/.copilot/shared-brain/index.md`;
-load only entries matching technology, framework, error, entity, integration, task type, module,
-config key, build tool, or testing tool — keyword/title similarity alone is never proof of
-applicability. Select **at most 5 entries by default**; loading more requires a stated
-justification recorded with the task. Validate each candidate against repository/component scope,
-`applies_when`/`does_not_apply_when` conditions, status, freshness, and current-source
-compatibility; record accepted/rejected with reasons. **Never silently choose between conflicting
-memory entries** — surface the conflict, resolve it with current source/evidence, and stop before
-implementation if it is unresolved and material. **Current source and executed validation override
-memory on conflict.** Full retrieval contract, evidence-precedence hierarchy, and freshness/status
+`component-index.md`/`decision-index.md`/`task-index.md`), the 5 living knowledge pages
+(`component-map.md`, `core-concepts.md`, `conventions-and-patterns.md`, `key-decisions.md`, `initiatives.md`),
+and `~/.copilot/shared-brain/index.md`. Load only entries matching technology, framework, error, entity,
+integration, task type, module, config key, build tool, or testing tool — keyword/title similarity alone is never proof of
+applicability. Select **at most 5 entries by default**.
+
+**Memory crediting:** When a past decision, pattern, or convention guides reasoning or a proposal, cite it in one line:
+`> 🧠 **From Memory (<id>)** — <settled rationale / constraint>`
+
+Current source and executed validation override memory on conflict. Full retrieval contract, evidence-precedence hierarchy, and freshness/status
 rules: `~/.copilot/shared-brain/workflows/memory-evidence-policy.md`.
 
 ## Capability routing
@@ -148,12 +152,12 @@ Route each phase to the smallest capable unit; do not duplicate built-ins.
 
 | Need | Route to |
 | --- | --- |
-| Normalize source / resolve project | `task-intake` skill |
-| First-time project setup | `project-bootstrap` skill |
+| Normalize source / resolve project / fast boot | `task-intake` skill |
+| First-time project setup + automated survey | `project-bootstrap` skill |
 | Resolve material unknowns (Deep/ambiguous only) | `requirement-grilling` skill |
 | **INVESTIGATE mode — read-only, index-first investigation → `investigation.md`** (Deep, or explicit request only); includes progressive code investigation, fan-out via **`explore`** subagent | **`investigate-issue` skill (`/investigate-issue`)** |
 | **REVIEW_APPROVAL mode — developer decision → `approval.md`** (Deep, or explicit request only) | **`review-investigation` skill (`/review-investigation`)** |
-| Implement (any path) + tiered plan (Fast: internal checklist / Standard: concise checklist / Deep: executable plan via **Plan mode**) + verify (detect real build/test/lint, narrowest-first, verbose runs via **`task`** subagent) + diff review (wraps built-in **`code-review`**); gated by `approval.md` only on Deep/explicitly-gated Standard | **`implement-card` skill** |
+| Implement (any path) + **Lean Delta Plan** (Fast: ≤3 lines / Standard: 3–7 delta bullets / Deep: ≤40 lines milestones via **Plan mode**; no 12-category negative impact enumeration) + verify + diff review (wraps built-in **`code-review`**); gated by `approval.md` only on Deep/explicitly-gated Standard | **`implement-card` skill** |
 | Security/authorization-flagged change | mandatory **`security-review`** subagent |
 | Record a real decision | `decision-capture` skill |
 | Classify/promote findings; resume | `knowledge-capture` / `task-resume` skills |
@@ -183,20 +187,12 @@ Do not move a task to completed unless: (Deep/gated-Standard) the approval gate 
 recorded, changed files are listed, and manual verification is documented where relevant. If
 blocked, keep the task active.
 
-## Durable capture (path-sized)
+## Durable capture (path-sized & multi-session aware)
 
-- **Fast:** a concise chat summary only. No Project Memory write and no investigation/approval/
-  implementation artifact, unless the task is interrupted (then a **minimal** task record) or a
-  genuinely reusable finding surfaced (rare — evaluate with `knowledge-capture`, don't default to
-  writing).
-- **Standard:** a concise chat summary by default — the same as Fast. Write the minimal
-  completed-task record (`shared-brain/templates/task-min-template.md`) and a Project Memory update
-  **only when** the task is interrupted, a meaningful decision was made worth recording, or a
-  genuinely reusable finding surfaced. Do not write a Project Memory entry as a default per-ticket
-  action — most Standard tickets close with no persisted artifact beyond the code change itself.
-- **Deep:** the full task record (`task-full-template.md`), standalone decision records
-  (`DEC-YYYYMMDD-###`), and a Shared Brain candidate evaluation — always, since Deep tasks already
-  produced a persisted investigation/approval/implementation set.
+- **Recent activity update (all paths):** Whenever any task completes, append a single 1-line entry to `projects/<KEY>/recent-activity.md` (format: `- [YYYY-MM-DD] <TASK-ID>: <outcome in 1 line> (<changed files>)`). Keep the file rolling at the 5 most recent entries (≤10 lines max). This keeps all concurrent and future chat sessions in the same project instantly in sync with zero token bloat.
+- **Fast:** a concise chat summary only. No Project Memory task write and no investigation/approval/implementation artifact, unless interrupted (minimal task record) or a reusable finding surfaced.
+- **Standard:** a concise chat summary by default. Write minimal completed-task record (`shared-brain/templates/task-min-template.md`) only when interrupted, a meaningful decision was made, or reusable knowledge surfaced.
+- **Deep:** full task record (`task-full-template.md`), standalone decision records (`DEC-YYYYMMDD-###`), and living knowledge updates.
 
 Promote to Shared Brain **only** when a finding is non-client-specific, reusable, evidence-backed,
 sanitized, scoped, and has invalidation conditions (`knowledge-capture` skill enforces this).
