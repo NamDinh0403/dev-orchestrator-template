@@ -120,6 +120,13 @@ Revalidation triggers (checked opportunistically during `task-resume`, `investig
 Never delete historical knowledge — mark it appropriately and preserve traceability via
 `supersedes` / `superseded_by`.
 
+**Active staleness & hygiene check (0-token):** Run
+`~/.copilot/scripts/check-memory-staleness.ps1` (dry-run by default) to compare referenced file
+paths in `knowledge/`, `pitfalls/`, and `decisions/active/` against each repository's Git
+history since `verified_at` and flag aged/unarchived active investigations or reports exceeding
+the §10 15KB cap. Pass `-Apply` to mark Git-confirmed `verified`/`accepted` entries as `stale`
+in-place with a provenance comment without deleting history.
+
 ## 9. Promotion to Shared Brain
 
 Unchanged gate (enforced by `knowledge-capture`): not client-specific; applicable beyond one

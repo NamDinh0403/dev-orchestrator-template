@@ -1,73 +1,33 @@
 ---
 name: review-investigation
-description: REVIEW_APPROVAL-mode procedure for the investigation approval gate. Records a developer's APPROVE / REQUEST_CHANGES / REJECT decision on an investigation.md, validating staleness against current source, and writes a persistent approval.md. Never modifies application source code. Invoked by the /review-investigation command via the Development Orchestrator.
+description: Review developer gate (/review-investigation). Validates investigation report against source code and records APPROVE / REQUEST_CHANGES / REJECT in approval.md.
+allowed-tools: ['read', 'edit', 'execute']
 ---
 
 # Skill — Review Investigation (REVIEW_APPROVAL mode)
 
-Record a developer's decision on a persistent investigation and gate implementation. **Never**
-modifies application source code. Policy:
-`~/.copilot/shared-brain/workflows/investigation-approval-gate.md`.
-Approval template: `~/.copilot/shared-brain/templates/approval-template.md`.
-
-## Mode
-
-Declare **REVIEW_APPROVAL** before doing mode-specific work.
+Records a developer's formal review decision on an investigation report before any implementation begins. **Never modifies application source code.**
 
 ## Inputs
+- Path to `investigation.md` (required)
+- Decision: `APPROVE | REQUEST_CHANGES | REJECT` (required)
+- Optional: review comments, scope constraints, approval conditions
 
-- Path to `investigation.md` (required).
-- Developer decision: `APPROVE | REQUEST_CHANGES | REJECT` (required).
-- Optional review comments, scope restrictions, approval conditions.
+## Procedure
 
-## Reviewer identity
+1. **Verify Report Readiness:**
+   - Confirm status is `PENDING_DEVELOPER_REVIEW`.
+   - Ensure no blocking open questions remain.
+2. **Revalidate Freshness:**
+   - Compare current working tree/commit against investigated commit.
+   - If files changed materially, reject approval: set `NEEDS_REINVESTIGATION` and prompt `/investigate-issue`.
+3. **Record Decision in `approval.md`:**
+   Write to `~/.copilot/project-memory/projects/<PROJECT-KEY>/investigations/active/<slug>/approval.md`:
+   - **APPROVE:** Set `Decision: APPROVED_FOR_IMPLEMENTATION`. Restate approved scope, root cause, and exclusions.
+   - **REQUEST_CHANGES:** Set `Decision: CHANGES_REQUESTED`. Update investigation gate to `NEEDS_REINVESTIGATION`.
+   - **REJECT:** Set `Decision: REJECTED`. Move folder to `investigations/completed/<slug>/`.
 
-Never invent one. Resolve: (1) reviewer explicitly supplied by the user; (2) available
-authenticated source metadata; (3) `Developer`.
-
-## APPROVE procedure
-
-1. Read the investigation report.
-2. Confirm status is `PENDING_DEVELOPER_REVIEW`.
-3. Confirm there are no unresolved blocking questions.
-4. Capture the current source revision.
-5. Compare it with the investigated source revision.
-6. Detect material changes to investigated or proposed files.
-7. Validate the proposed implementation scope is explicit.
-8. Validate verification requirements are defined.
-
-If material source changes invalidate the investigation, **do not approve** — set the decision to
-`NEEDS_REINVESTIGATION`, explain why, and recommend `/investigate-issue <path>`.
-
-Otherwise create or replace `approval.md` (approve section of the template) with: metadata
-(including investigated + approved source revisions and approval version), approved scope
-(including an explicit restatement of the approved root cause — not just a version reference),
-approval conditions, reapproval triggers, and `Decision: APPROVED_FOR_IMPLEMENTATION`.
-
-## REQUEST_CHANGES procedure
-
-Create or update `approval.md` with `Decision: CHANGES_REQUESTED`, review comments, required
-investigation updates, review timestamp, and reviewer. Update the investigation gate to
-`NEEDS_REINVESTIGATION`. Do **not** rewrite investigation findings as if already re-investigated.
-Recommend `/investigate-issue <investigation-report-path>`.
-
-## REJECT procedure
-
-Create or update `approval.md` with `Decision: REJECTED`, rejection reason, review timestamp, and
-reviewer. Update the investigation gate to `REJECTED`. No implementation may proceed. `REJECTED` is
-a terminal gate status — move the whole investigation folder from `investigations/active/` to
-`investigations/completed/` (never split `investigation.md`/`approval.md` apart).
-
-## Artifact location
-
-`~/.copilot/project-memory/projects/<PROJECT-KEY>/investigations/active/<issue-id-or-slug>/approval.md`
-(same directory as the investigation, while the gate is non-terminal — `APPROVE` and
-`REQUEST_CHANGES` both leave the folder under `active/`, since neither
-`APPROVED_FOR_IMPLEMENTATION` nor `NEEDS_REINVESTIGATION` is a terminal status). Only `REJECT`
-moves the folder to `investigations/completed/` at this stage.
-
-## Rules
-
-- Never modify application source code, configuration, or tests.
-- The reviewer decision is authoritative input; do not approve on the developer's behalf.
-- Current source overrides the report on conflict — a stale investigation cannot be approved.
+## Next Step
+- If APPROVED: Recommend `/implement-card <path-to-investigation.md>`.
+- If CHANGES: Recommend `/investigate-issue <path-to-investigation.md>`.
+- If REJECTED: Stop.

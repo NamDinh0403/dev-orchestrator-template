@@ -1,40 +1,20 @@
 ---
 name: implement-card
-description: Implement a card only after a valid approved investigation, revalidating approval freshness and scope, then verify and persist an implementation result. Redirects to /investigate-issue when no valid approval exists.
-argument-hint: <path to investigation.md | issue-id-or-slug | card-url-or-id>
+description: Implement an approved investigation report (/implement-card) after verifying approval.md status and scope. Redirects to /investigate-issue if unapproved.
+argument-hint: <path-to-investigation.md | issue-slug>
 agent: Development Orchestrator
 ---
 
 # /implement-card
 
-Run the **IMPLEMENT → VERIFY** modes of the investigation approval gate — the `implement-card`
-skill's **gated mode**. This slash command is for a Deep task (or a Fast/Standard task explicitly
-gated via `/investigate-issue`); the orchestrator invokes the same skill's **direct mode**
-automatically for default Fast/Standard tasks, with no `approval.md` required.
+Execute the gated implementation for an approved Deep task. Fast and Standard tasks implement directly via the Development Orchestrator without this command.
 
-Follow the `implement-card` skill (`~/.copilot/skills/implement-card/SKILL.md`) and the policy
-(`~/.copilot/shared-brain/workflows/investigation-approval-gate.md`).
+Input: `$ARGUMENTS` (path to `investigation.md` or issue slug).
 
-Input: `$ARGUMENTS` — preferably the path to an approved investigation
-(`.../investigations/<issue-id-or-slug>/investigation.md`) or its issue id/slug.
-
-Two input paths:
-
-- **Approved-investigation path (preferred):** verify the implementation preconditions before
-  editing any source — locate `approval.md`; confirm `Decision: APPROVED_FOR_IMPLEMENTATION`;
-  confirm it references the current investigation version and investigated revision; compare current
-  source with the approved revision; revalidate the root cause; restate approved scope and
-  exclusions; then declare IMPLEMENT mode.
-- **Raw-card path (no approved investigation):** do **not** implement. Explain that the gate
-  requires a persisted, approved investigation and redirect with `/investigate-issue <card>`.
-
-Stop and refuse when `approval.md` is missing, the decision is not `APPROVED_FOR_IMPLEMENTATION`, the
-approval references another investigation version, the report is blocked/inconclusive/rejected/
-pending review, source changes make the approval stale, the work would exceed approved scope, new
-security/data/migration/integration/contract risk appears, or acceptance criteria changed.
-
-After implementing within the approved scope, declare VERIFY mode and run the required tests plus
-targeted build/lint/type checks and a diff review (and `security-review` when flagged), recording
-only executed commands. Persist the result to
-`~/.copilot/project-memory/projects/<PROJECT-KEY>/investigations/<issue-id-or-slug>/implementation.md`
-using `~/.copilot/shared-brain/templates/implementation-template.md`.
+## Rules
+1. Verify `approval.md` exists and contains `Decision: APPROVED_FOR_IMPLEMENTATION`.
+2. Confirm source revision has not materially changed since the investigation. If stale or unapproved, refuse and redirect: `/investigate-issue <card>`.
+3. Follow the `implement-card` skill (`~/.copilot/skills/implement-card/SKILL.md`).
+4. Implement strictly within approved scope and exclusions.
+5. Execute targeted tests, build/lint checks, and diff review.
+6. Write `implementation.md` using `~/.copilot/shared-brain/templates/implementation-template.md` and move folder to `completed/`.

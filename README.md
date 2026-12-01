@@ -33,6 +33,12 @@ re-discovered the hard way. This framework fixes that with:
   into it" to "I changed the code" — a human reviews and approves the investigation first. A
   routine Fast/Standard change (the majority of tickets) implements directly, with no persisted
   investigation/approval paperwork and no mandatory approval round-trip.
+- **Zero-Overhead Direct Execution for Fast/Standard** — routine code tasks execute directly inline
+  using repository manifests and source files without tool-reading `SKILL.md` files or pre-flight memory
+  indexes, eliminating administrative context bloat and keeping baseline prompt consumption minimal.
+- **Strictly Lazy Memory Strategy** — Fast tasks perform zero memory reads; Standard tasks inspect
+  project manifests first, reading `project-profile.md` only when ambiguous; Deep tasks perform targeted,
+  index-first lookups only during formal investigations.
 - **Hierarchical Plan Decomposition (<50-Line Chat Summary)** — plans are execution-focused and
   strictly bounded. Developers in chat see only an **Executive Summary (<50 lines)** designed for a
   30-second review. For multi-phase Deep work, detailed steps are decomposed into separate phase files
@@ -58,6 +64,8 @@ prompts/
   implement-card.prompt.md            /implement-card  — IMPLEMENT/VERIFY mode (gated path)
   investigate-issue.prompt.md         /investigate-issue — INVESTIGATE mode (Deep/gated only)
   review-investigation.prompt.md      /review-investigation — REVIEW_APPROVAL mode (Deep/gated only)
+scripts/
+  check-memory-staleness.ps1          0-token active staleness & memory hygiene checker (Git-backed).
 skills/                                Focused, single-purpose procedures the orchestrator routes to:
   task-intake, task-resume, investigate-issue (incl. progressive code investigation),
   review-investigation, implement-card (incl. hierarchical planning, validation, diff review),
@@ -82,7 +90,7 @@ Everything the orchestrator needs lives under `~/.copilot/` (this VS Code Copilo
 2. Run `install.ps1` (PowerShell). If your machine's execution policy blocks local scripts, run
    `powershell -ExecutionPolicy Bypass -File .\install.ps1` instead. Rerun it after pulling
    template updates: it replaces existing template-managed files under `agents/`, `skills/`,
-   `prompts/`, `shared-brain/workflows/`, and `shared-brain/templates/` by default. Changed files
+   `prompts/`, `scripts/`, `shared-brain/workflows/`, and `shared-brain/templates/` by default. Changed files
    are backed up under `~/.copilot/template-backups/` before replacement (`-Force` remains
    accepted for compatibility but is no longer needed). It preserves unrelated custom agents,
    skills, prompts, Shared Brain knowledge/index/backlog, and all existing Project Memory.
@@ -96,6 +104,19 @@ Everything the orchestrator needs lives under `~/.copilot/` (this VS Code Copilo
 
 You can also just copy the folders manually if you prefer to review each file first — `install.ps1`
 is a convenience, not a requirement.
+
+### Active Staleness & Hygiene Check (0-token)
+
+```powershell
+powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\.copilot\scripts\check-memory-staleness.ps1"          # dry-run
+powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\.copilot\scripts\check-memory-staleness.ps1" -Apply   # mark Git-stale entries
+```
+
+### MCP & Tool Hygiene (Keep Turn-0 Lean)
+
+- **Prefer local CLIs over MCP servers** (`git`, `gh`, `dotnet`, `az`, etc.) when equivalent — CLIs add **0 Turn-0 schema tokens**.
+- **Use explicit `"tools": [...]` allowlists** in `~/.copilot/mcp-config.json` instead of `["*"]` so unused tool catalogs do not bloat context or slow tool discovery.
+- **Keep rarely-used MCPs out of global config** (e.g., Figma, Azure): scope them to workspace `.vscode/mcp.json` or dedicated `.agent.md` agents with `mcp-servers:` so they load only on demand.
 
 ## How the team should use this day to day
 

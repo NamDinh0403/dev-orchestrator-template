@@ -3,7 +3,7 @@
   Installs this Development Orchestrator template into your local ~/.copilot/ setup.
 
 .DESCRIPTION
-  Installs or updates template agents/, skills/, prompts/, and the workflow policies and
+  Installs or updates template agents/, skills/, prompts/, scripts/, and the workflow policies and
   templates in shared-brain/. Existing files at those template paths are backed up before
   replacement. Custom files alongside them, Shared Brain knowledge, and existing
   project-memory/ are never overwritten.
@@ -62,6 +62,7 @@ function Copy-TemplateFiles {
 Copy-TemplateFiles -SourceDir (Join-Path $repoRoot 'agents')  -TargetDir (Join-Path $copilotHome 'agents')  -Label 'agents'
 Copy-TemplateFiles -SourceDir (Join-Path $repoRoot 'skills')  -TargetDir (Join-Path $copilotHome 'skills')  -Label 'skills'
 Copy-TemplateFiles -SourceDir (Join-Path $repoRoot 'prompts') -TargetDir (Join-Path $copilotHome 'prompts') -Label 'prompts'
+Copy-TemplateFiles -SourceDir (Join-Path $repoRoot 'scripts') -TargetDir (Join-Path $copilotHome 'scripts') -Label 'scripts'
 
 # Only remove the four skills replaced by investigate-issue and implement-card when
 # their content is an exact match for a published template version.
