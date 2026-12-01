@@ -64,8 +64,10 @@ prompts/
   implement-card.prompt.md            /implement-card  — IMPLEMENT/VERIFY mode (gated path)
   investigate-issue.prompt.md         /investigate-issue — INVESTIGATE mode (Deep/gated only)
   review-investigation.prompt.md      /review-investigation — REVIEW_APPROVAL mode (Deep/gated only)
+  start-card.prompt.md                /start-card — auto-branch from Trello URL + auto-scope run
 scripts/
   check-memory-staleness.ps1          0-token active staleness & memory hygiene checker (Git-backed).
+  start-trello-branch.ps1             0-token Trello card branch/worktree creator.
 skills/                                Focused, single-purpose procedures the orchestrator routes to:
   task-intake, task-resume, investigate-issue (incl. progressive code investigation),
   review-investigation, implement-card (incl. hierarchical planning, validation, diff review),
@@ -111,6 +113,11 @@ is a convenience, not a requirement.
 powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\.copilot\scripts\check-memory-staleness.ps1"          # dry-run
 powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\.copilot\scripts\check-memory-staleness.ps1" -Apply   # mark Git-stale entries
 ```
+
+### Auto-Branch from Trello Card (0-token)
+
+- Set your branch prefix once in `~/.copilot/branch-config.json`: `{"prefix": "<your-handle>"}` (otherwise falls back to `DEV_ORCH_BRANCH_PREFIX` or `git config user.name`).
+- Paste a Trello card URL to `Development Orchestrator` for an implementation task (or invoke `/start-card <url>`): it runs `scripts/start-trello-branch.ps1` to branch `<prefix>/<slug>` from `origin/HEAD` (or `-BaseBranch`), refuses cleanly on dirty trees (`DIRTY_WORKTREE` unless `-Worktree` is passed), then auto-scopes `Fast`/`Standard`/`Deep`.
 
 ### MCP & Tool Hygiene (Keep Turn-0 Lean)
 

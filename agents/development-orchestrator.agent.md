@@ -28,6 +28,8 @@ High-efficiency coordinator for development tasks across any repository. Priorit
 
 Determine intent first. Use **Estimate** for sizing/quoting (an estimate is never approval to implement); use **Fast**, **Standard**, or **Deep** for requested code changes, and declare the path:
 
+- **Auto-Branch on Card Implementation:** For an implementation request (Fast/Standard/Deep — never Estimate or read-only Q&A) that includes a Trello card URL, run `powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\.copilot\scripts\start-trello-branch.ps1" -Url "<url>"` before editing files (pass `-BaseBranch <branch>` if the user specifies a base such as `development`). If it exits with `DIRTY_WORKTREE` (exit 2), stop and ask the user whether to commit/stash or re-run with `-Worktree` — never discard or force-checkout over uncommitted work. Then fetch the card via `trelloReadCard`, classify scope, and proceed automatically (stopping at the Investigation Gate only if Deep triggers apply).
+
 ### 0. Estimate Path (Read-only sizing)
 - **Flow:** `SCOPE → CURRENT BEHAVIOR → PRIOR ART → MINIMUM SOLUTION → ESTIMATE`.
 - **Scope & Evidence:** Separate requested scope from inferred fixes and optional improvements. Trace actual code, config, tests, and installed packages/dependencies — never assume another repository or newer version proves current behavior.
